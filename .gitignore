@@ -4,8 +4,9 @@ data/
 questions.json
 *.log
 
-# Audit reports are per-batch input data, not part of the tool
-*.xlsx
+# Audit reports (dropped in the project root) are per-batch input, not the tool.
+# Scoped to the root so committed deliverables under docs/ are kept.
+/*.xlsx
 
 # Scratch scaffolds (keep the finalized ones under fixes/)
 /questions.scaffold*.json
