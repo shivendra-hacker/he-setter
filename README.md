@@ -37,8 +37,6 @@ node cli.js <command> [args]
                                           action fields and referenced files.
   run   <questions.json> [--apply]        Apply fixes. DRY-RUN unless --apply.
               [--only <id>] [--force]      Per-question timing -> metrics/run-metrics.csv.
-  ui                                      Launch the local web console (upload a
-                                          report, run a file, watch live progress).
   help
 ```
 
@@ -64,33 +62,6 @@ Claude Code's own usage — the script cannot observe Claude's token spend).
 
 The scaffold's `_issues` / `_fix` / `_flagged` fields are notes for you — the
 runner ignores any key starting with `_`.
-
-## Web console (UI)
-
-A terminal-themed local console for demos and day-to-day runs:
-
-```bash
-node cli.js ui          # http://127.0.0.1:4178  (localhost only)
-```
-
-Upload the audit report (it is parsed and the questions listed), pick an
-instruction file, and hit **RUN**. The live panel shows the current question's
-name and count (`[3 / 10]`), a progress bar, a per-question status table, and a
-streaming console. It defaults to **DRY-RUN** (safe, drives Chrome read-only);
-**APPLY** is a deliberate, confirmed toggle.
-
-The UI *executes* an authored instruction file — it does not author fixes. Turning
-a report's prose into actions (and generating new test cases) is still done in
-Claude Code; the console runs the result and shows progress.
-
-### Running it for the whole team (internal server)
-
-To host the console on a shared internal server instead of each person running it
-locally, see **[deploy/DEPLOY.md](deploy/DEPLOY.md)** (systemd unit + Xvfb for the
-headful browser + one-time login). Key env vars: `HE_UI_HOST=0.0.0.0` to bind to
-the network, and `HE_UI_TOKEN` to require a shared access token. Keep it on a
-trusted internal network — it drives a logged-in HackerEarth session, so it must
-not be exposed publicly.
 
 ## Instruction file format
 

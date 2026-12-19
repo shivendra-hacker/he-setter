@@ -14,6 +14,3 @@ questions.json
 # Auto-generated per-run metrics log (the curated Excel tracker is committed)
 metrics/run-metrics.csv
 docs/*.pdf
-
-# Local UI uploads (transient)
-uploads/

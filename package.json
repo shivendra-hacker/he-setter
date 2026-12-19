@@ -13,7 +13,7 @@
     "dump": "node cli.js dump",
     "fetch": "node cli.js fetch",
     "run": "node cli.js run",
-    "ui": "node cli.js ui",
+    "validate": "node cli.js validate",
     "help": "node cli.js help"
   },
   "dependencies": {

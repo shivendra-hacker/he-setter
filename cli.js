@@ -18,9 +18,6 @@
  *                                          fields and referenced files.
  *   run   <questions.json> [--apply]        Apply fixes. DRY-RUN unless --apply.
  *               [--only <id>] [--force]      Per-question timing -> metrics CSV.
- *   ui                                      Launch the local web console
- *                                          (http://127.0.0.1:4178): upload a
- *                                          report, run a file, watch live.
  *   help                                    Show this help.
  *
  * Typical flow for a new report:
@@ -46,7 +43,6 @@ const SCRIPTS = {
   dump: 'dump_question.js',
   fetch: 'fetch_testfiles.js',
   run: 'update_questions.js',
-  ui: 'server.js',
 };
 
 function help() {
