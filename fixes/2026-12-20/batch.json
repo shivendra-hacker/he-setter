@@ -1,0 +1,393 @@
+[
+  {
+    "setter_id": "57803",
+    "question_name": "Coin Step Puzzle",
+    "actions": [
+      {
+        "type": "replace_in_statement",
+        "find": "\\min",
+        "replace": "min"
+      },
+      {
+        "type": "replace_in_statement",
+        "find": "\\;",
+        "replace": ""
+      }
+    ],
+    "_fix": "Remove raw LaTeX markup in the recurrence"
+  },
+  {
+    "setter_id": "58629",
+    "question_name": "First word",
+    "actions": [
+      {
+        "type": "replace_in_statement",
+        "find": "(N-i)= 1 \\)",
+        "replace": "(N-i) \\)"
+      },
+      {
+        "type": "replace_in_statement",
+        "find": "index of S in English",
+        "replace": "index of x in English"
+      },
+      {
+        "type": "replace_in_richtext",
+        "field": "sample_explanation",
+        "find": "you can the first character",
+        "replace": "you can move the first character"
+      }
+    ],
+    "_fix": "Fix scoring-formula wording and a sample-explanation typo"
+  },
+  {
+    "setter_id": "58797",
+    "question_name": "Ambiguity value",
+    "actions": [
+      {
+        "type": "replace_in_statement",
+        "find": "Ambuiguity",
+        "replace": "Ambiguity"
+      }
+    ],
+    "_fix": "Correct function-name spelling (Ambuiguity->Ambiguity)"
+  },
+  {
+    "setter_id": "57941",
+    "question_name": "Valid pairs",
+    "actions": [
+      {
+        "type": "replace_in_richtext",
+        "field": "sample_explanation",
+        "find": "position = [1, 5, 2, 4]",
+        "replace": "wealth = [1, 5, 2, 4]"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "C",
+        "section": "body",
+        "find": "int solve (int N, long long* wealth)",
+        "replace": "long long solve (int N, long long* wealth)"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "C",
+        "section": "tail",
+        "find": "int out_ = solve(N, wealth);",
+        "replace": "long long out_ = solve(N, wealth);"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "C",
+        "section": "tail",
+        "find": "printf(\"%d\", out_);",
+        "replace": "printf(\"%lld\", out_);"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "CPP14",
+        "section": "body",
+        "find": "int solve (int N, vector<long long> wealth)",
+        "replace": "long long solve (int N, vector<long long> wealth)"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "CPP14",
+        "section": "tail",
+        "find": "int out_;",
+        "replace": "long long out_;"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "CPP17",
+        "section": "body",
+        "find": "int solve (int N, vector<long long> wealth)",
+        "replace": "long long solve (int N, vector<long long> wealth)"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "CPP17",
+        "section": "tail",
+        "find": "int out_;",
+        "replace": "long long out_;"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "CSHARP",
+        "section": "body",
+        "find": "static int solve(int N, long[] wealth)",
+        "replace": "static long solve(int N, long[] wealth)"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "CSHARP",
+        "section": "head",
+        "find": "int out_ = solve(N, wealth);",
+        "replace": "long out_ = solve(N, wealth);"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "JAVA8",
+        "section": "body",
+        "find": "static int solve(int N, long[] wealth)",
+        "replace": "static long solve(int N, long[] wealth)"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "JAVA8",
+        "section": "body",
+        "find": "int result = 0;",
+        "replace": "long result = 0;"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "JAVA8",
+        "section": "head",
+        "find": "int out_ = solve(N, wealth);",
+        "replace": "long out_ = solve(N, wealth);"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "JAVA14",
+        "section": "body",
+        "find": "static int solve(int N, long[] wealth)",
+        "replace": "static long solve(int N, long[] wealth)"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "JAVA14",
+        "section": "body",
+        "find": "int result = 0;",
+        "replace": "long result = 0;"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "JAVA14",
+        "section": "head",
+        "find": "int out_ = solve(N, wealth);",
+        "replace": "long out_ = solve(N, wealth);"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "JAVA17",
+        "section": "body",
+        "find": "static int solve(int N, long[] wealth)",
+        "replace": "static long solve(int N, long[] wealth)"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "JAVA17",
+        "section": "body",
+        "find": "int result = 0;",
+        "replace": "long result = 0;"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "JAVA17",
+        "section": "head",
+        "find": "int out_ = solve(N, wealth);",
+        "replace": "long out_ = solve(N, wealth);"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "KOTLIN",
+        "section": "body",
+        "find": "fun solve(N: Int, wealth: Array<Long>): Int {",
+        "replace": "fun solve(N: Int, wealth: Array<Long>): Long {"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "KOTLIN",
+        "section": "body",
+        "find": "val result: Int = 0",
+        "replace": "val result: Long = 0L"
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "KOTLIN",
+        "section": "tail",
+        "find": "val out_: Int = solve(N, wealth)",
+        "replace": "val out_: Long = solve(N, wealth)"
+      }
+    ],
+    "_fix": "Fix explanation wording; widen return int->64-bit in 8 languages"
+  },
+  {
+    "setter_id": "59750",
+    "question_name": "Closest Package Cost",
+    "actions": [
+      {
+        "type": "replace_in_statement",
+        "find": "price[i][j] \\le 70",
+        "replace": "price[i][j] \\le 300"
+      },
+      {
+        "type": "replace_in_statement",
+        "find": "\\le K \\le 800",
+        "replace": "\\le K \\le 2000"
+      }
+    ],
+    "_fix": "Raise constraints to match the test data (MAJOR)"
+  },
+  {
+    "setter_id": "66331",
+    "question_name": "Debugging - Concert capacity",
+    "actions": [
+      {
+        "type": "replace_in_statement",
+        "find": "N, which denotes</em>&nbsp;the number of initial chocolates in Alex’s box.",
+        "replace": "N</em>, which denotes the number of groups."
+      },
+      {
+        "type": "replace_in_statement",
+        "find": "The second line contains<em> C,&nbsp;</em>denoting&nbsp;the number of initial chocolates in Drake’s box.",
+        "replace": "The second line contains <em>C</em>, which denotes the capacity of the auditorium."
+      },
+      {
+        "type": "add_testcase",
+        "input_file": "assets/66331/yesA_boundary_overlap_input.txt",
+        "output_file": "assets/66331/yesA_boundary_overlap_output.txt",
+        "score": 15,
+        "visible": false,
+        "explanation": "High-weight Yes: 100000 groups fully overlapping, peak = capacity (boundary)"
+      },
+      {
+        "type": "add_testcase",
+        "input_file": "assets/66331/yesB_boundary_staggered_input.txt",
+        "output_file": "assets/66331/yesB_boundary_staggered_output.txt",
+        "score": 15,
+        "visible": false,
+        "explanation": "High-weight Yes: 80000 staggered groups, peak = capacity (boundary)"
+      },
+      {
+        "type": "add_testcase",
+        "input_file": "assets/66331/yesC_slack_wide_input.txt",
+        "output_file": "assets/66331/yesC_slack_wide_output.txt",
+        "score": 15,
+        "visible": false,
+        "explanation": "High-weight Yes: 50000 wide-overlap groups, peak below capacity"
+      },
+      {
+        "type": "add_testcase",
+        "input_file": "assets/66331/yesD_boundary_narrow_input.txt",
+        "output_file": "assets/66331/yesD_boundary_narrow_output.txt",
+        "score": 15,
+        "visible": false,
+        "explanation": "High-weight Yes: 60000 narrow-window groups, peak = capacity (boundary)"
+      },
+      {
+        "type": "add_testcase",
+        "input_file": "assets/66331/yesE_slack_big_input.txt",
+        "output_file": "assets/66331/yesE_slack_big_output.txt",
+        "score": 15,
+        "visible": false,
+        "explanation": "High-weight Yes: 100000 groups, peak just below capacity"
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 1,
+        "set": {
+          "score": 4
+        }
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 2,
+        "set": {
+          "score": 4
+        }
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 3,
+        "set": {
+          "score": 4
+        }
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 4,
+        "set": {
+          "score": 4
+        }
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 5,
+        "set": {
+          "score": 4
+        }
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 6,
+        "set": {
+          "score": 8
+        }
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 7,
+        "set": {
+          "score": 8
+        }
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 8,
+        "set": {
+          "score": 8
+        }
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 9,
+        "set": {
+          "score": 8
+        }
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 10,
+        "set": {
+          "score": 8
+        }
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 11,
+        "set": {
+          "score": 8
+        }
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 12,
+        "set": {
+          "score": 8
+        }
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 13,
+        "set": {
+          "score": 8
+        }
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 14,
+        "set": {
+          "score": 8
+        }
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 15,
+        "set": {
+          "score": 8
+        }
+      }
+    ],
+    "_fix": "Rewrite input-format bullets; add 5 high-weight Yes tests; rescore to 100 (MAJOR)"
+  }
+]

@@ -61,6 +61,29 @@ function listInstructionFiles() {
     .sort((a, b) => a.path.localeCompare(b.path));
 }
 
+// The batch to run: HE_BATCH_FILE if set, else the newest batch.json under
+// fixes/, else the newest instruction file. No per-run file choosing.
+function activeBatchFile() {
+  if (process.env.HE_BATCH_FILE) { const p = safeInside(process.env.HE_BATCH_FILE); if (p && fs.existsSync(p)) return p; }
+  const files = listInstructionFiles().map((f) => path.join(ROOT, f.path));
+  const batches = files.filter((p) => path.basename(p) === 'batch.json');
+  const pool = batches.length ? batches : files;
+  if (!pool.length) return null;
+  return pool.map((p) => ({ p, m: fs.statSync(p).mtimeMs })).sort((a, b) => b.m - a.m)[0].p;
+}
+
+function batchSummary() {
+  const bf = activeBatchFile();
+  if (!bf) return { file: null, count: 0, totalActions: 0, questions: [] };
+  const arr = JSON.parse(fs.readFileSync(bf, 'utf8'));
+  const questions = (Array.isArray(arr) ? arr : arr.questions || []).map((q) => ({
+    setter_id: q.setter_id, question_name: q.question_name || '', fix: q._fix || '',
+    actions: (q.actions || []).length, action_types: [...new Set((q.actions || []).map((a) => a.type))],
+  }));
+  return { file: path.relative(ROOT, bf), count: questions.length,
+    totalActions: questions.reduce((n, q) => n + q.actions, 0), questions };
+}
+
 function readBody(req) {
   return new Promise((resolve) => {
     const chunks = [];
@@ -76,9 +99,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && (u.pathname === '/' || u.pathname === '/index.html')) {
       return send(res, 200, fs.readFileSync(path.join(PUBLIC, 'index.html')), 'text/html; charset=utf-8');
     }
-    // --- list instruction files ---
-    if (req.method === 'GET' && u.pathname === '/api/instructions') {
-      return sendJson(res, 200, { files: listInstructionFiles() });
+    // --- the batch of fixes that RUN will apply (no per-run choosing) ---
+    if (req.method === 'GET' && u.pathname === '/api/batch') {
+      return sendJson(res, 200, batchSummary());
     }
     // --- upload audit report (raw bytes; filename in header) ---
     if (req.method === 'POST' && u.pathname === '/api/upload') {
@@ -101,8 +124,8 @@ const server = http.createServer(async (req, res) => {
     // --- run an instruction file, streaming progress as NDJSON ---
     if (req.method === 'POST' && u.pathname === '/api/run') {
       const body = JSON.parse((await readBody(req)).toString() || '{}');
-      const abs = body.file && safeInside(body.file);
-      if (!abs || !fs.existsSync(abs)) return sendJson(res, 400, { error: 'instruction file not found inside project' });
+      const abs = (body.file && safeInside(body.file)) || activeBatchFile();
+      if (!abs || !fs.existsSync(abs)) return sendJson(res, 400, { error: 'no batch instruction file found' });
       const args = [CLI, 'run', abs];
       if (body.apply === true) args.push('--apply');
       res.writeHead(200, { 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-cache' });

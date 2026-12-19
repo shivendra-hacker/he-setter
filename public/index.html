@@ -68,12 +68,12 @@
   </div>
 
   <div class="panel">
-    <h2><span class="n">2</span> select instruction file &nbsp;<span class="muted">(authored actions to execute)</span></h2>
-    <label for="instr">instruction file</label>
-    <select id="instr"><option value="">// loading…</option></select>
+    <h2><span class="n">2</span> fixes in this batch</h2>
+    <div id="batchHead" class="muted">// loading…</div>
+    <div id="batchList" style="margin-top:8px"></div>
     <div class="muted" style="margin-top:8px">
-      Parsing the report scaffolds the actions; authoring them (and new test cases) is done in Claude Code.
-      This console <b>executes</b> an authored file.
+      These actions are authored in Claude Code from the audit report. RUN applies the
+      <b>whole batch</b>, one question at a time — there is nothing to pick.
     </div>
   </div>
 
@@ -112,19 +112,17 @@ const $ = (s) => document.querySelector(s);
 const logEl = $('#log');
 function log(msg, cls='') { const d=document.createElement('div'); if(cls)d.className=cls; d.textContent=msg; logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight; }
 
-// ---- instruction files ----
-async function loadInstructions() {
-  const r = await fetch('/api/instructions'); const { files } = await r.json();
-  const sel = $('#instr'); sel.innerHTML = '';
-  if (!files.length) { sel.innerHTML = '<option value="">// none found</option>'; return; }
-  for (const f of files) {
-    const o = document.createElement('option'); o.value = f.path;
-    o.textContent = `${f.path}  [${f.questions} q · ${f.actions} actions${f.authored?'':' · SCAFFOLD'}]`;
-    sel.appendChild(o);
-  }
+// ---- batch of fixes that RUN will apply ----
+async function loadBatch() {
+  const b = await (await fetch('/api/batch')).json();
+  if (!b.file) { $('#batchHead').innerHTML = '<span class="warn">// no batch instruction file found — author one in Claude Code</span>'; $('#runBtn').disabled = true; return; }
+  $('#batchHead').innerHTML = `batch: <b>${b.file}</b> &nbsp;·&nbsp; <b>${b.count}</b> question(s) &nbsp;·&nbsp; <b>${b.totalActions}</b> actions`;
+  const rows = b.questions.map((q, i) =>
+    `<tr><td>${i+1}</td><td>${q.setter_id}</td><td>${esc(q.question_name)}</td><td class="qfix">${esc(q.fix || q.action_types.join(', '))}</td><td>${q.actions}</td></tr>`).join('');
+  $('#batchList').innerHTML = `<table><thead><tr><th>#</th><th>setter id</th><th>question</th><th>fix</th><th>actions</th></tr></thead><tbody>${rows}</tbody></table>`;
   $('#runBtn').disabled = false;
 }
-loadInstructions();
+loadBatch();
 
 // ---- upload ----
 const drop = $('#drop'), fileInput = $('#file');
@@ -161,15 +159,14 @@ const rowsTable = $('#rows'), rowsBody = rowsTable.querySelector('tbody');
 let doneCount = 0, total = 0;
 
 $('#runBtn').onclick = async () => {
-  const file = $('#instr').value; if (!file) return;
   const apply = $('#apply').checked;
   if (apply && !confirm('APPLY mode writes to the LIVE platform (some actions irreversible). Continue?')) return;
   $('#runBtn').disabled = true; logEl.innerHTML=''; rowsBody.innerHTML=''; rowsTable.style.display='none';
   doneCount = 0; total = 0; $('#barFill').style.width='0';
   $('#count').textContent = '> launching…'; $('#curName').textContent='—';
-  log(`> run ${file} ${apply?'--apply':'(dry-run)'}`, 'p');
+  log(`> run batch ${apply?'--apply':'(dry-run)'}`, 'p');
   try {
-    const resp = await fetch('/api/run', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({file, apply}) });
+    const resp = await fetch('/api/run', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({apply}) });
     const reader = resp.body.getReader(); const dec = new TextDecoder(); let buf='';
     for (;;) {
       const { value, done } = await reader.read(); if (done) break;
