@@ -1,0 +1,24 @@
+[
+  {
+    "setter_id": "66331",
+    "question_name": "Debugging - Concert capacity",
+    "_fix": "Normalize total score to 100 across all 15 tests: 5 sample tests (pos 1-5) at 4, 10 substantial tests (pos 6-15) at 8 => 20 + 80 = 100. Keeps Yes/No balance (No=48, Yes=52).",
+    "actions": [
+      { "type": "set_testcase_field", "position": 1,  "set": { "score": 4 } },
+      { "type": "set_testcase_field", "position": 2,  "set": { "score": 4 } },
+      { "type": "set_testcase_field", "position": 3,  "set": { "score": 4 } },
+      { "type": "set_testcase_field", "position": 4,  "set": { "score": 4 } },
+      { "type": "set_testcase_field", "position": 5,  "set": { "score": 4 } },
+      { "type": "set_testcase_field", "position": 6,  "set": { "score": 8 } },
+      { "type": "set_testcase_field", "position": 7,  "set": { "score": 8 } },
+      { "type": "set_testcase_field", "position": 8,  "set": { "score": 8 } },
+      { "type": "set_testcase_field", "position": 9,  "set": { "score": 8 } },
+      { "type": "set_testcase_field", "position": 10, "set": { "score": 8 } },
+      { "type": "set_testcase_field", "position": 11, "set": { "score": 8 } },
+      { "type": "set_testcase_field", "position": 12, "set": { "score": 8 } },
+      { "type": "set_testcase_field", "position": 13, "set": { "score": 8 } },
+      { "type": "set_testcase_field", "position": 14, "set": { "score": 8 } },
+      { "type": "set_testcase_field", "position": 15, "set": { "score": 8 } }
+    ]
+  }
+]
