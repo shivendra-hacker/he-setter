@@ -92,6 +92,25 @@ function log(...a) { console.log(...a); }
 function warn(...a) { console.warn('  ! ', ...a); }
 function tag() { return APPLY ? '[APPLY]' : '[DRY-RUN]'; }
 
+// --- Metrics -------------------------------------------------------------
+// Append one row per question to a CSV so each run's per-question timing is
+// captured. Script time is the end-to-end wall clock from opening the page to
+// after Save. The claude_tokens column is left blank for manual entry from
+// Claude Code's own usage (the script cannot observe Claude token spend).
+const METRICS_FILE = process.env.HE_METRICS_FILE || path.join(__dirname, '..', 'metrics', 'run-metrics.csv');
+const METRICS_COLS = ['timestamp', 'mode', 'setter_id', 'question_name', 'num_actions', 'action_types', 'duration_s', 'status', 'claude_tokens', 'claude_minutes'];
+function csvCell(v) { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function appendMetrics(rows) {
+  if (!rows.length) return;
+  try {
+    fs.mkdirSync(path.dirname(METRICS_FILE), { recursive: true });
+    const fresh = !fs.existsSync(METRICS_FILE);
+    const lines = rows.map((r) => METRICS_COLS.map((c) => csvCell(r[c])).join(','));
+    fs.appendFileSync(METRICS_FILE, (fresh ? METRICS_COLS.join(',') + '\n' : '') + lines.join('\n') + '\n');
+    log(`\nMetrics appended to ${METRICS_FILE}`);
+  } catch (e) { warn('Could not write metrics: ' + e.message); }
+}
+
 function resolveFile(p) {
   const abs = path.isAbsolute(p) ? p : path.join(DATA_ROOT, p);
   if (!fs.existsSync(abs)) throw new Error(`File not found: ${abs}`);
@@ -435,22 +454,40 @@ async function applyAction(page, action) {
 
   const summary = [];
   for (const q of questions) {
+    const t0 = Date.now();
+    let res;
     try {
-      const res = await processQuestion(page, q);
-      summary.push({ id: q.setter_id, ...res });
+      res = await processQuestion(page, q);
     } catch (e) {
       warn(`Question ${q.setter_id} aborted: ${e.message}`);
-      summary.push({ id: q.setter_id, error: e.message });
+      res = { error: e.message };
     }
+    const durationMs = Date.now() - t0;
+    summary.push({ id: q.setter_id, name: q.question_name || '', numActions: (q.actions || []).length,
+      actionTypes: [...new Set((q.actions || []).map((a) => a.type))].join('|'), durationMs, ...res });
     if (APPLY && config.pauseBetweenQuestionsMs) await page.waitForTimeout(config.pauseBetweenQuestionsMs);
   }
 
+  const statusOf = (s) => s.error ? 'error' : s.skipped ? 'skipped' : s.saved ? 'saved' : (APPLY ? 'no-changes' : 'dry-run-ok');
+  const ts = new Date().toISOString();
+
   log('\n===== Summary =====');
+  log(`  ${'setter'.padEnd(8)} ${'time'.padStart(7)}  status   question`);
+  let totalMs = 0;
   for (const s of summary) {
-    if (s.error) log(`  ${s.id}: ERROR — ${s.error}`);
-    else if (s.skipped) log(`  ${s.id}: skipped (name mismatch)`);
-    else log(`  ${s.id}: ${s.saved ? 'saved' : (APPLY ? 'no changes' : 'dry-run OK')}`);
+    totalMs += s.durationMs || 0;
+    const t = ((s.durationMs || 0) / 1000).toFixed(1) + 's';
+    log(`  ${String(s.id).padEnd(8)} ${t.padStart(7)}  ${statusOf(s).padEnd(8)} ${s.name}${s.error ? ' — ' + s.error : ''}`);
   }
+  log(`  ${''.padEnd(8)} ${(totalMs / 1000).toFixed(1) + 's'.padStart(0)} total for ${summary.length} question(s)`);
+
+  // Persist per-question metrics (both dry-run and apply; mode column distinguishes).
+  appendMetrics(summary.map((s) => ({
+    timestamp: ts, mode: APPLY ? 'apply' : 'dry-run', setter_id: s.id, question_name: s.name,
+    num_actions: s.numActions, action_types: s.actionTypes,
+    duration_s: ((s.durationMs || 0) / 1000).toFixed(1), status: statusOf(s),
+    claude_tokens: '', claude_minutes: '',
+  })));
 
   await context.close();
   process.exit(0);

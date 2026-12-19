@@ -33,8 +33,10 @@ node cli.js <command> [args]
                                           data/<id>/dump.json.
   fetch <setterId>                        Read-only: download a question's test
                                           files to data/<id>/current/.
+  validate <questions.json>               Browser-free pre-flight: check shape,
+                                          action fields and referenced files.
   run   <questions.json> [--apply]        Apply fixes. DRY-RUN unless --apply.
-              [--only <id>] [--force]
+              [--only <id>] [--force]      Per-question timing -> metrics/run-metrics.csv.
   help
 ```
 
@@ -47,11 +49,16 @@ node cli.js audit report.xlsx --out q.json     # 1. see fixes + get a scaffold
 #   2. fill in each question's "actions" in q.json.
 #      Mechanical find/replace you can write yourself; for fixes that need
 #      judgement or new test content, ask Claude to author the actions.
-node cli.js run q.json                          # 3. DRY-RUN: validates every edit,
+node cli.js validate q.json                     # 3. pre-flight (no browser)
+node cli.js run q.json                          # 4. DRY-RUN: validates every edit,
 #                                                     counts find/replace matches,
 #                                                     checks files exist
-node cli.js run q.json --apply                  # 4. apply + save, one question at a time
+node cli.js run q.json --apply                  # 5. apply + save, one question at a time
 ```
+
+Each `run` appends a per-question timing row to `metrics/run-metrics.csv`
+(`claude_tokens` / `claude_minutes` columns are left blank for you to fill from
+Claude Code's own usage — the script cannot observe Claude's token spend).
 
 The scaffold's `_issues` / `_fix` / `_flagged` fields are notes for you — the
 runner ignores any key starting with `_`.
@@ -81,7 +88,7 @@ applied batches.
 | `replace_in_statement` / `replace_in_richtext` | Find/replace inside a rich-text field (dry-run counts matches). |
 | `replace_sample_input` / `replace_sample_output` | Find/replace in the sample I/O boxes. |
 | `set_question_name` | Rename the question. |
-| `set_boilerplate` / `replace_in_boilerplate` | Set or find/replace a language's snippet (`lang`, `part`: body/head/tail). |
+| `set_boilerplate` / `replace_in_boilerplate` | Set or find/replace a language's snippet (`language`, `section`: body/head/tail). |
 | `set_testcase_field` | Set `score` / `visibility` / `explanation` on test case #N. |
 | `add_testcase` | Upload `input_file` + `output_file` as a new test; set `score` / `visible` / `explanation`. |
 | `delete_testcase` | Delete test case #N. |

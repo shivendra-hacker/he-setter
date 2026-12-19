@@ -13,8 +13,11 @@
  *                                           data/<id>/dump.json.
  *   fetch <setterId>                        Read-only: download a question's test
  *                                           files to data/<id>/current/.
+ *   validate <questions.json>              Browser-free pre-flight: check the
+ *                                          instruction file's shape, action
+ *                                          fields and referenced files.
  *   run   <questions.json> [--apply]        Apply fixes. DRY-RUN unless --apply.
- *               [--only <id>] [--force]
+ *               [--only <id>] [--force]      Per-question timing -> metrics CSV.
  *   help                                    Show this help.
  *
  * Typical flow for a new report:
@@ -36,6 +39,7 @@ const [cmd, ...rest] = process.argv.slice(2);
 const SCRIPTS = {
   login: 'login.js',
   audit: 'parse_audit.js',
+  validate: 'validate_questions.js',
   dump: 'dump_question.js',
   fetch: 'fetch_testfiles.js',
   run: 'update_questions.js',

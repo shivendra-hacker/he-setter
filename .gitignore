@@ -9,3 +9,7 @@ questions.json
 
 # Scratch scaffolds (keep the finalized ones under fixes/)
 /questions.scaffold*.json
+
+# Auto-generated per-run metrics log (the curated Excel tracker is committed)
+metrics/run-metrics.csv
+docs/*.pdf
