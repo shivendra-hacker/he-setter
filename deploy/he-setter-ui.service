@@ -1,0 +1,26 @@
+[Unit]
+Description=he-setter UI (setter audit-fix console)
+After=network.target
+
+[Service]
+Type=simple
+User=hesetter
+WorkingDirectory=/opt/he-setter
+
+# Reachable from the internal network (not just localhost):
+Environment=HE_UI_HOST=0.0.0.0
+Environment=HE_UI_PORT=4178
+# HackerEarth blocks headless browsers, so the runner uses a real (headful) Chrome:
+Environment=HE_HEADLESS=0
+# RECOMMENDED when bound to the network: require a shared token (team opens /?token=…)
+# Environment=HE_UI_TOKEN=change-me-to-a-long-random-string
+
+# The server (and the Chrome it drives) needs a display. On a GUI-less server,
+# run everything under a virtual framebuffer (Xvfb):
+ExecStart=/usr/bin/xvfb-run -a --server-args="-screen 0 1280x1024x24" /usr/bin/node cli.js ui
+
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

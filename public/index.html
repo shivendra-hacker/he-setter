@@ -99,12 +99,15 @@
 
 <script>
 const $ = (s) => document.querySelector(s);
+// Optional access token (when the server sets HE_UI_TOKEN): read from ?token=…
+const TOKEN = new URLSearchParams(location.search).get('token') || '';
+const authHdr = (extra = {}) => (TOKEN ? { 'x-token': TOKEN, ...extra } : extra);
 const logEl = $('#log');
 function log(msg, cls='') { const d=document.createElement('div'); if(cls)d.className=cls; d.textContent=msg; logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight; }
 
 // ---- batch that RUN will apply (count only — no per-question list) ----
 async function loadBatch() {
-  const b = await (await fetch('/api/batch')).json();
+  const b = await (await fetch('/api/batch', { headers: authHdr() })).json();
   if (!b.file) { $('#batchHead').innerHTML = '<span class="warn">// no batch found — author fixes/&lt;date&gt;/batch.json in Claude Code</span>'; $('#runBtn').disabled = true; return; }
   $('#batchHead').innerHTML = `batch <b>${b.file}</b> &nbsp;·&nbsp; <b>${b.count}</b> question(s) &nbsp;·&nbsp; <b>${b.totalActions}</b> actions queued · RUN fixes them one at a time`;
   $('#runBtn').disabled = false;
@@ -122,7 +125,7 @@ fileInput.onchange = () => { if (fileInput.files[0]) upload(fileInput.files[0]);
 async function upload(file) {
   $('#uploadMsg').innerHTML = `> parsing <b>${file.name}</b> …`;
   try {
-    const r = await fetch('/api/upload', { method:'POST', headers:{'x-filename':file.name}, body:file });
+    const r = await fetch('/api/upload', { method:'POST', headers:authHdr({'x-filename':file.name}), body:file });
     const d = await r.json();
     if (!d.ok) { $('#uploadMsg').innerHTML = `<span class="warn">parse failed:</span> ${d.error||''}`; return; }
     $('#uploadMsg').innerHTML = `> parsed <b>${file.name}</b> — <b>${d.count}</b> question(s) need attention`;
@@ -150,7 +153,7 @@ $('#runBtn').onclick = async () => {
   $('#count').textContent = '> launching…'; $('#curName').textContent='—';
   log(`> run batch ${apply?'--apply':'(dry-run)'}`, 'p');
   try {
-    const resp = await fetch('/api/run', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({apply}) });
+    const resp = await fetch('/api/run', { method:'POST', headers:authHdr({'Content-Type':'application/json'}), body:JSON.stringify({apply}) });
     const reader = resp.body.getReader(); const dec = new TextDecoder(); let buf='';
     for (;;) {
       const { value, done } = await reader.read(); if (done) break;

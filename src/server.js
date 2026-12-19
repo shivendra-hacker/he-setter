@@ -20,6 +20,8 @@ const PUBLIC = path.join(ROOT, 'public');
 const UPLOADS = path.join(ROOT, 'uploads');
 const CLI = path.join(ROOT, 'cli.js');
 const PORT = Number(process.env.HE_UI_PORT || 4178);
+const HOST = process.env.HE_UI_HOST || '127.0.0.1'; // set 0.0.0.0 for an internal-server deploy
+const TOKEN = process.env.HE_UI_TOKEN || '';        // optional shared access token for /api/*
 fs.mkdirSync(UPLOADS, { recursive: true });
 
 const send = (res, code, body, type = 'application/json') =>
@@ -95,6 +97,11 @@ function readBody(req) {
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://localhost');
   try {
+    // --- optional access gate for API routes ---
+    if (TOKEN && u.pathname.startsWith('/api/')) {
+      const given = req.headers['x-token'] || u.searchParams.get('token') || '';
+      if (given !== TOKEN) return sendJson(res, 401, { error: 'unauthorized' });
+    }
     // --- static ---
     if (req.method === 'GET' && (u.pathname === '/' || u.pathname === '/index.html')) {
       return send(res, 200, fs.readFileSync(path.join(PUBLIC, 'index.html')), 'text/html; charset=utf-8');
@@ -152,6 +159,9 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`\n  he-setter UI  ->  http://127.0.0.1:${PORT}\n  (Ctrl+C to stop)\n`);
+server.listen(PORT, HOST, () => {
+  const shown = HOST === '0.0.0.0' ? `http://<this-server-ip>:${PORT}` : `http://${HOST}:${PORT}`;
+  console.log(`\n  he-setter UI  ->  ${shown}${TOKEN ? '   (token required: append ?token=…)' : ''}`);
+  if (HOST === '0.0.0.0' && !TOKEN) console.log('  ! bound to all interfaces with no HE_UI_TOKEN — keep this on a trusted internal network.');
+  console.log('  (Ctrl+C to stop)\n');
 });

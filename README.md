@@ -83,6 +83,15 @@ The UI *executes* an authored instruction file — it does not author fixes. Tur
 a report's prose into actions (and generating new test cases) is still done in
 Claude Code; the console runs the result and shows progress.
 
+### Running it for the whole team (internal server)
+
+To host the console on a shared internal server instead of each person running it
+locally, see **[deploy/DEPLOY.md](deploy/DEPLOY.md)** (systemd unit + Xvfb for the
+headful browser + one-time login). Key env vars: `HE_UI_HOST=0.0.0.0` to bind to
+the network, and `HE_UI_TOKEN` to require a shared access token. Keep it on a
+trusted internal network — it drives a logged-in HackerEarth session, so it must
+not be exposed publicly.
+
 ## Instruction file format
 
 An array of questions; each has a `setter_id`, a `question_name` (checked against
