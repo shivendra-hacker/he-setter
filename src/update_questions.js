@@ -111,6 +111,12 @@ function appendMetrics(rows) {
   } catch (e) { warn('Could not write metrics: ' + e.message); }
 }
 
+// --- Progress events (for the UI) ---------------------------------------
+// When HE_PROGRESS is set, emit one machine-readable line per lifecycle event,
+// prefixed with @@PROGRESS, which the UI server parses from stdout.
+const PROGRESS = !!process.env.HE_PROGRESS;
+function progress(obj) { if (PROGRESS) process.stdout.write('@@PROGRESS ' + JSON.stringify(obj) + '\n'); }
+
 function resolveFile(p) {
   const abs = path.isAbsolute(p) ? p : path.join(DATA_ROOT, p);
   if (!fs.existsSync(abs)) throw new Error(`File not found: ${abs}`);
@@ -452,8 +458,12 @@ async function applyAction(page, action) {
   context.setDefaultTimeout(config.actionTimeoutMs);
   const page = context.pages()[0] || (await context.newPage());
 
+  progress({ event: 'start', total: questions.length, mode: APPLY ? 'apply' : 'dry-run' });
   const summary = [];
-  for (const q of questions) {
+  const statusOf = (s) => s.error ? 'error' : s.skipped ? 'skipped' : s.saved ? 'saved' : (APPLY ? 'no-changes' : 'dry-run-ok');
+  for (let i = 0; i < questions.length; i++) {
+    const q = questions[i];
+    progress({ event: 'question', index: i + 1, total: questions.length, setter_id: q.setter_id, name: q.question_name || '' });
     const t0 = Date.now();
     let res;
     try {
@@ -463,12 +473,13 @@ async function applyAction(page, action) {
       res = { error: e.message };
     }
     const durationMs = Date.now() - t0;
-    summary.push({ id: q.setter_id, name: q.question_name || '', numActions: (q.actions || []).length,
-      actionTypes: [...new Set((q.actions || []).map((a) => a.type))].join('|'), durationMs, ...res });
+    const row = { id: q.setter_id, name: q.question_name || '', numActions: (q.actions || []).length,
+      actionTypes: [...new Set((q.actions || []).map((a) => a.type))].join('|'), durationMs, ...res };
+    summary.push(row);
+    progress({ event: 'question_done', index: i + 1, total: questions.length, setter_id: q.setter_id,
+      name: q.question_name || '', status: statusOf(row), duration_s: +(durationMs / 1000).toFixed(1) });
     if (APPLY && config.pauseBetweenQuestionsMs) await page.waitForTimeout(config.pauseBetweenQuestionsMs);
   }
-
-  const statusOf = (s) => s.error ? 'error' : s.skipped ? 'skipped' : s.saved ? 'saved' : (APPLY ? 'no-changes' : 'dry-run-ok');
   const ts = new Date().toISOString();
 
   log('\n===== Summary =====');
@@ -489,6 +500,9 @@ async function applyAction(page, action) {
     claude_tokens: '', claude_minutes: '',
   })));
 
+  progress({ event: 'end', total: summary.length, total_s: +(totalMs / 1000).toFixed(1),
+    results: summary.map((s) => ({ setter_id: s.id, name: s.name, status: statusOf(s), duration_s: +((s.durationMs || 0) / 1000).toFixed(1) })) });
+
   await context.close();
   process.exit(0);
-})().catch((e) => { console.error('FATAL:', e); process.exit(1); });
+})().catch((e) => { progress({ event: 'fatal', message: e.message }); console.error('FATAL:', e); process.exit(1); });

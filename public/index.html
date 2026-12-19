@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>he-setter // control</title>
+<style>
+  :root { --bg:#040806; --panel:#0a120c; --line:#123018; --green:#00ff41; --dim:#1f8a3a; --amber:#ffcc33; --red:#ff5555; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--green); font-family:"JetBrains Mono","Courier New",monospace;
+         font-size:14px; line-height:1.5; }
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:2;
+    background:repeating-linear-gradient(transparent 0 2px, rgba(0,255,65,.03) 2px 3px); }
+  .wrap { max-width:1000px; margin:0 auto; padding:22px 18px 60px; }
+  h1 { font-size:26px; letter-spacing:2px; margin:0 0 2px; text-shadow:0 0 8px rgba(0,255,65,.5); }
+  .sub { color:var(--dim); margin:0 0 18px; font-size:12px; }
+  .cursor { animation:blink 1s steps(1) infinite; } @keyframes blink{50%{opacity:0}}
+  .panel { border:1px solid var(--line); background:var(--panel); border-radius:6px; padding:16px; margin-bottom:16px;
+           box-shadow:0 0 0 1px rgba(0,255,65,.04) inset; }
+  .panel h2 { font-size:13px; letter-spacing:1px; color:var(--green); margin:0 0 12px; text-transform:uppercase; }
+  .panel h2 .n { color:var(--bg); background:var(--green); padding:1px 7px; border-radius:3px; margin-right:8px; }
+  label { color:var(--dim); font-size:12px; display:block; margin-bottom:6px; }
+  button, select, input[type=file]::file-selector-button {
+    font-family:inherit; font-size:13px; background:#071a0e; color:var(--green); border:1px solid var(--dim);
+    padding:9px 14px; border-radius:4px; cursor:pointer; }
+  button:hover { background:var(--green); color:#021006; box-shadow:0 0 10px rgba(0,255,65,.4); }
+  button:disabled { opacity:.4; cursor:not-allowed; box-shadow:none; background:#071a0e; color:var(--dim); }
+  select { width:100%; padding:9px; }
+  .drop { border:1px dashed var(--dim); border-radius:5px; padding:22px; text-align:center; color:var(--dim); cursor:pointer; transition:.15s; }
+  .drop.hot, .drop:hover { border-color:var(--green); color:var(--green); background:rgba(0,255,65,.04); }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .grow { flex:1 1 auto; }
+  .run { font-size:15px; letter-spacing:2px; padding:12px 26px; font-weight:bold; }
+  .muted { color:var(--dim); font-size:12px; }
+  .warn { color:var(--amber); }
+  .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:3px; border:1px solid currentColor; }
+  .t-ok{color:var(--green)} .t-run{color:var(--amber)} .t-err{color:var(--red)} .t-wait{color:var(--dim)}
+  /* NOW PROCESSING */
+  .now { border:1px solid var(--line); border-radius:6px; padding:18px; text-align:center; background:#06110a; }
+  .now .count { font-size:13px; color:var(--dim); letter-spacing:2px; }
+  .now .name { font-size:22px; margin:6px 0; text-shadow:0 0 10px rgba(0,255,65,.5); min-height:28px; }
+  .now .id { color:var(--amber); }
+  .bar { height:10px; background:#08160d; border:1px solid var(--line); border-radius:6px; overflow:hidden; margin-top:14px; }
+  .bar > div { height:100%; width:0; background:linear-gradient(90deg,var(--dim),var(--green)); transition:width .3s;
+               box-shadow:0 0 12px rgba(0,255,65,.6); }
+  table { width:100%; border-collapse:collapse; font-size:12px; margin-top:4px; }
+  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--dim); font-weight:normal; }
+  tr.active td { background:rgba(255,204,51,.07); }
+  .qfix { color:var(--dim); }
+  .log { background:#030805; border:1px solid var(--line); border-radius:5px; padding:10px; height:200px; overflow:auto;
+         font-size:12px; white-space:pre-wrap; color:#9fe6b4; }
+  .log .p { color:var(--green); } .log .e { color:var(--red); }
+  a { color:var(--green); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>he-setter<span class="cursor">_</span></h1>
+  <p class="sub">// setter audit-fix console &nbsp;·&nbsp; localhost control panel</p>
+
+  <div class="panel">
+    <h2><span class="n">1</span> upload audit report</h2>
+    <div id="drop" class="drop">drop <b>Questions_audit_report.xlsx</b> here &nbsp;//&nbsp; or click to browse</div>
+    <input id="file" type="file" accept=".xlsx" aria-label="Upload audit report xlsx" style="display:none" />
+    <div id="uploadMsg" class="muted" style="margin-top:10px"></div>
+    <div id="qlist" style="margin-top:10px"></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="n">2</span> select instruction file &nbsp;<span class="muted">(authored actions to execute)</span></h2>
+    <label for="instr">instruction file</label>
+    <select id="instr"><option value="">// loading…</option></select>
+    <div class="muted" style="margin-top:8px">
+      Parsing the report scaffolds the actions; authoring them (and new test cases) is done in Claude Code.
+      This console <b>executes</b> an authored file.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="n">3</span> execute</h2>
+    <div class="row">
+      <button id="runBtn" class="run" disabled>▶ RUN</button>
+      <span class="row" style="margin:0; gap:7px; color:var(--amber)">
+        <input type="checkbox" id="apply" aria-label="Apply mode: write and save to live platform" />
+        <label for="apply" style="margin:0; color:var(--amber); cursor:pointer">APPLY (write + save to live platform)</label>
+      </span>
+      <span class="grow"></span>
+      <span id="mode" class="tag t-ok">DRY-RUN</span>
+    </div>
+    <div id="applyWarn" class="warn muted" style="margin-top:10px; display:none">
+      ⚠ APPLY writes to the live HackerEarth platform and some actions (add/delete test case) are irreversible. A real Chrome window will open and drive itself.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="n">4</span> live status</h2>
+    <div class="now">
+      <div class="count" id="count">[ idle ]</div>
+      <div class="name" id="curName">—</div>
+      <div class="bar"><div id="barFill"></div></div>
+    </div>
+    <table id="rows" style="display:none"><thead><tr><th>#</th><th>setter id</th><th>question</th><th>status</th><th>time</th></tr></thead><tbody></tbody></table>
+    <div style="margin-top:12px"><label>console</label><div id="log" class="log"></div></div>
+  </div>
+
+  <p class="muted">he-setter // Node + Playwright &nbsp;·&nbsp; dry-run drives real Chrome read-only; nothing is saved unless APPLY is on.</p>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const logEl = $('#log');
+function log(msg, cls='') { const d=document.createElement('div'); if(cls)d.className=cls; d.textContent=msg; logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight; }
+
+// ---- instruction files ----
+async function loadInstructions() {
+  const r = await fetch('/api/instructions'); const { files } = await r.json();
+  const sel = $('#instr'); sel.innerHTML = '';
+  if (!files.length) { sel.innerHTML = '<option value="">// none found</option>'; return; }
+  for (const f of files) {
+    const o = document.createElement('option'); o.value = f.path;
+    o.textContent = `${f.path}  [${f.questions} q · ${f.actions} actions${f.authored?'':' · SCAFFOLD'}]`;
+    sel.appendChild(o);
+  }
+  $('#runBtn').disabled = false;
+}
+loadInstructions();
+
+// ---- upload ----
+const drop = $('#drop'), fileInput = $('#file');
+drop.onclick = () => fileInput.click();
+['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('hot');}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('hot');}));
+drop.addEventListener('drop', ev => { if (ev.dataTransfer.files[0]) upload(ev.dataTransfer.files[0]); });
+fileInput.onchange = () => { if (fileInput.files[0]) upload(fileInput.files[0]); };
+
+async function upload(file) {
+  $('#uploadMsg').innerHTML = `> parsing <b>${file.name}</b> …`;
+  try {
+    const r = await fetch('/api/upload', { method:'POST', headers:{'x-filename':file.name}, body:file });
+    const d = await r.json();
+    if (!d.ok) { $('#uploadMsg').innerHTML = `<span class="warn">parse failed:</span> ${d.error||''}`; return; }
+    $('#uploadMsg').innerHTML = `> <b>${d.count}</b> question(s) needing attention in <b>${file.name}</b>`;
+    const rows = d.questions.map((q,i) =>
+      `<tr><td>${i+1}</td><td>${q.setter_id}</td><td>${esc(q.question_name)||''}</td><td class="qfix">${esc((q._fix||'').slice(0,90))}</td></tr>`).join('');
+    $('#qlist').innerHTML = `<table><thead><tr><th>#</th><th>setter id</th><th>question</th><th>fix</th></tr></thead><tbody>${rows}</tbody></table>`;
+  } catch (e) { $('#uploadMsg').innerHTML = `<span class="warn">error: ${e.message}</span>`; }
+}
+const esc = (s) => (s||'').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+// ---- apply toggle ----
+$('#apply').onchange = (e) => {
+  const on = e.target.checked;
+  $('#mode').textContent = on ? 'APPLY' : 'DRY-RUN';
+  $('#mode').className = 'tag ' + (on ? 't-err' : 't-ok');
+  $('#applyWarn').style.display = on ? 'block' : 'none';
+};
+
+// ---- run (stream NDJSON) ----
+const rowsTable = $('#rows'), rowsBody = rowsTable.querySelector('tbody');
+let doneCount = 0, total = 0;
+
+$('#runBtn').onclick = async () => {
+  const file = $('#instr').value; if (!file) return;
+  const apply = $('#apply').checked;
+  if (apply && !confirm('APPLY mode writes to the LIVE platform (some actions irreversible). Continue?')) return;
+  $('#runBtn').disabled = true; logEl.innerHTML=''; rowsBody.innerHTML=''; rowsTable.style.display='none';
+  doneCount = 0; total = 0; $('#barFill').style.width='0';
+  $('#count').textContent = '> launching…'; $('#curName').textContent='—';
+  log(`> run ${file} ${apply?'--apply':'(dry-run)'}`, 'p');
+  try {
+    const resp = await fetch('/api/run', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({file, apply}) });
+    const reader = resp.body.getReader(); const dec = new TextDecoder(); let buf='';
+    for (;;) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream:true }); let nl;
+      while ((nl = buf.indexOf('\n')) !== -1) { const line = buf.slice(0,nl); buf = buf.slice(nl+1); if (line.trim()) handle(JSON.parse(line)); }
+    }
+  } catch (e) { log('stream error: ' + e.message, 'e'); }
+  $('#runBtn').disabled = false;
+};
+
+function handle(ev) {
+  switch (ev.event) {
+    case 'start':
+      total = ev.total; rowsTable.style.display = total ? 'table' : 'none';
+      for (let i=1;i<=total;i++){ const tr=document.createElement('tr'); tr.id='r'+i;
+        tr.innerHTML=`<td>${i}</td><td class="rid">—</td><td class="rname">—</td><td><span class="tag t-wait">queued</span></td><td class="rt"></td>`; rowsBody.appendChild(tr); }
+      log(`> ${ev.mode.toUpperCase()} · ${total} question(s)`, 'p');
+      break;
+    case 'question': {
+      $('#count').textContent = `[ ${ev.index} / ${ev.total} ]`;
+      $('#curName').innerHTML = `<span class="id">${ev.setter_id}</span> — ${esc(ev.name)||'(no name)'}`;
+      const tr = $('#r'+ev.index); if (tr){ tr.classList.add('active');
+        tr.querySelector('.rid').textContent=ev.setter_id; tr.querySelector('.rname').textContent=ev.name||'';
+        tr.querySelector('td:nth-child(4)').innerHTML='<span class="tag t-run">processing…</span>'; }
+      break;
+    }
+    case 'question_done': {
+      doneCount++; $('#barFill').style.width = (total? (doneCount/total*100):0)+'%';
+      const tr = $('#r'+ev.index); if (tr){ tr.classList.remove('active');
+        const cls = ev.status==='error'?'t-err':(ev.status==='skipped'?'t-wait':'t-ok');
+        tr.querySelector('td:nth-child(4)').innerHTML=`<span class="tag ${cls}">${ev.status}</span>`;
+        tr.querySelector('.rt').textContent=ev.duration_s+'s'; }
+      log(`  [${ev.index}/${ev.total}] ${ev.setter_id} ${ev.name} -> ${ev.status} (${ev.duration_s}s)`);
+      break;
+    }
+    case 'end':
+      $('#count').textContent = `[ done · ${ev.total} question(s) · ${ev.total_s}s ]`;
+      $('#curName').textContent = '✓ complete';
+      log(`> finished: ${ev.total} question(s) in ${ev.total_s}s`, 'p');
+      break;
+    case 'fatal': log('FATAL: ' + ev.message, 'e'); break;
+    case 'exit': if (ev.code!==0) log('process exited with code ' + ev.code, 'e'); break;
+    case 'log': if (/! |FAIL|error/i.test(ev.line)) log(ev.line, 'e'); break;
+  }
+}
+</script>
+</body>
+</html>
