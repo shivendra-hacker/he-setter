@@ -1,0 +1,64 @@
+[
+  {
+    "setter_id": "58442",
+    "question_name": "Max separations",
+    "continue_on_error": false,
+    "actions": [
+      {
+        "type": "replace_in_statement",
+        "field": "statement",
+        "find": "no more than K coins",
+        "replace": "at most K coins",
+        "all": true
+      },
+      {
+        "type": "set_sample_explanation",
+        "html": "<p>In the first stream, one separation is made between 1 and 2 ...</p>"
+      },
+      {
+        "type": "set_question_name",
+        "text": "Max separations"
+      },
+      {
+        "type": "replace_sample_input",
+        "file": "data/58442/samplein.txt"
+      },
+      {
+        "type": "replace_sample_output",
+        "file": "data/58442/sampleout.txt"
+      },
+      {
+        "type": "set_testcase_field",
+        "position": 4,
+        "set": { "score": 15, "visible": false, "explanation": "edge case" }
+      },
+      {
+        "type": "delete_testcase",
+        "position": 4
+      },
+      {
+        "type": "add_testcase",
+        "input_file": "data/58442/new_input.txt",
+        "output_file": "data/58442/new_output.txt",
+        "score": 10,
+        "visible": false,
+        "explanation": "regenerated test"
+      },
+      {
+        "type": "set_boilerplate",
+        "language": "CPP17",
+        "section": "body",
+        "code_file": "data/58442/cpp17_body.txt",
+        "enable": true
+      },
+      {
+        "type": "replace_in_boilerplate",
+        "language": "python3",
+        "section": "head",
+        "find": "import sys",
+        "replace": "import sys, math",
+        "all": false
+      }
+    ]
+  }
+]

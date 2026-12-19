@@ -1,0 +1,36 @@
+[
+  {
+    "setter_id": "57941",
+    "question_name": "Valid pairs",
+    "actions": [
+      { "type": "replace_in_boilerplate", "language": "C", "section": "body", "find": "int solve (int N, long long* wealth)", "replace": "long long solve (int N, long long* wealth)" },
+      { "type": "replace_in_boilerplate", "language": "C", "section": "tail", "find": "int out_ = solve(N, wealth);", "replace": "long long out_ = solve(N, wealth);" },
+      { "type": "replace_in_boilerplate", "language": "C", "section": "tail", "find": "printf(\"%d\", out_);", "replace": "printf(\"%lld\", out_);" },
+
+      { "type": "replace_in_boilerplate", "language": "CPP14", "section": "body", "find": "int solve (int N, vector<long long> wealth)", "replace": "long long solve (int N, vector<long long> wealth)" },
+      { "type": "replace_in_boilerplate", "language": "CPP14", "section": "tail", "find": "int out_;", "replace": "long long out_;" },
+
+      { "type": "replace_in_boilerplate", "language": "CPP17", "section": "body", "find": "int solve (int N, vector<long long> wealth)", "replace": "long long solve (int N, vector<long long> wealth)" },
+      { "type": "replace_in_boilerplate", "language": "CPP17", "section": "tail", "find": "int out_;", "replace": "long long out_;" },
+
+      { "type": "replace_in_boilerplate", "language": "CSHARP", "section": "body", "find": "static int solve(int N, long[] wealth)", "replace": "static long solve(int N, long[] wealth)" },
+      { "type": "replace_in_boilerplate", "language": "CSHARP", "section": "head", "find": "int out_ = solve(N, wealth);", "replace": "long out_ = solve(N, wealth);" },
+
+      { "type": "replace_in_boilerplate", "language": "JAVA8", "section": "body", "find": "static int solve(int N, long[] wealth)", "replace": "static long solve(int N, long[] wealth)" },
+      { "type": "replace_in_boilerplate", "language": "JAVA8", "section": "body", "find": "int result = 0;", "replace": "long result = 0;" },
+      { "type": "replace_in_boilerplate", "language": "JAVA8", "section": "head", "find": "int out_ = solve(N, wealth);", "replace": "long out_ = solve(N, wealth);" },
+
+      { "type": "replace_in_boilerplate", "language": "JAVA14", "section": "body", "find": "static int solve(int N, long[] wealth)", "replace": "static long solve(int N, long[] wealth)" },
+      { "type": "replace_in_boilerplate", "language": "JAVA14", "section": "body", "find": "int result = 0;", "replace": "long result = 0;" },
+      { "type": "replace_in_boilerplate", "language": "JAVA14", "section": "head", "find": "int out_ = solve(N, wealth);", "replace": "long out_ = solve(N, wealth);" },
+
+      { "type": "replace_in_boilerplate", "language": "JAVA17", "section": "body", "find": "static int solve(int N, long[] wealth)", "replace": "static long solve(int N, long[] wealth)" },
+      { "type": "replace_in_boilerplate", "language": "JAVA17", "section": "body", "find": "int result = 0;", "replace": "long result = 0;" },
+      { "type": "replace_in_boilerplate", "language": "JAVA17", "section": "head", "find": "int out_ = solve(N, wealth);", "replace": "long out_ = solve(N, wealth);" },
+
+      { "type": "replace_in_boilerplate", "language": "KOTLIN", "section": "body", "find": "fun solve(N: Int, wealth: Array<Long>): Int {", "replace": "fun solve(N: Int, wealth: Array<Long>): Long {" },
+      { "type": "replace_in_boilerplate", "language": "KOTLIN", "section": "body", "find": "val result: Int = 0", "replace": "val result: Long = 0L" },
+      { "type": "replace_in_boilerplate", "language": "KOTLIN", "section": "tail", "find": "val out_: Int = solve(N, wealth)", "replace": "val out_: Long = solve(N, wealth)" }
+    ]
+  }
+]

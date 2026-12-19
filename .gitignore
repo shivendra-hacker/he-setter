@@ -1,0 +1,11 @@
+node_modules/
+.chrome-profile/
+data/
+questions.json
+*.log
+
+# Audit reports are per-batch input data, not part of the tool
+*.xlsx
+
+# Scratch scaffolds (keep the finalized ones under fixes/)
+/questions.scaffold*.json

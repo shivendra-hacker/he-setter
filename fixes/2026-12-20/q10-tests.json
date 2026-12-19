@@ -1,0 +1,34 @@
+[
+  {
+    "setter_id": "66331",
+    "question_name": "Debugging - Concert capacity",
+    "_fix": "MAJOR: every high-weight (score 15) test expects 'No', so a constant 'No' scores 85%. Add high-weight hidden 'Yes' tests (incl. large ones) to balance the mix.",
+    "actions": [
+      { "type": "add_testcase",
+        "input_file": "assets/66331/yesA_boundary_overlap_input.txt",
+        "output_file": "assets/66331/yesA_boundary_overlap_output.txt",
+        "score": 15, "visible": false,
+        "explanation": "High-weight Yes: 100000 groups fully overlapping, peak = capacity (boundary)" },
+      { "type": "add_testcase",
+        "input_file": "assets/66331/yesB_boundary_staggered_input.txt",
+        "output_file": "assets/66331/yesB_boundary_staggered_output.txt",
+        "score": 15, "visible": false,
+        "explanation": "High-weight Yes: 80000 staggered groups, peak = capacity (boundary)" },
+      { "type": "add_testcase",
+        "input_file": "assets/66331/yesC_slack_wide_input.txt",
+        "output_file": "assets/66331/yesC_slack_wide_output.txt",
+        "score": 15, "visible": false,
+        "explanation": "High-weight Yes: 50000 wide-overlap groups, peak below capacity" },
+      { "type": "add_testcase",
+        "input_file": "assets/66331/yesD_boundary_narrow_input.txt",
+        "output_file": "assets/66331/yesD_boundary_narrow_output.txt",
+        "score": 15, "visible": false,
+        "explanation": "High-weight Yes: 60000 narrow-window groups, peak = capacity (boundary)" },
+      { "type": "add_testcase",
+        "input_file": "assets/66331/yesE_slack_big_input.txt",
+        "output_file": "assets/66331/yesE_slack_big_output.txt",
+        "score": 15, "visible": false,
+        "explanation": "High-weight Yes: 100000 groups, peak just below capacity" }
+    ]
+  }
+]

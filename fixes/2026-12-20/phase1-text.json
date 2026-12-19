@@ -1,0 +1,49 @@
+[
+  {
+    "setter_id": "57803",
+    "question_name": "Coin Step Puzzle",
+    "actions": [
+      { "type": "replace_in_statement", "find": "\\min", "replace": "min" },
+      { "type": "replace_in_statement", "find": "\\;", "replace": "" }
+    ]
+  },
+  {
+    "setter_id": "58629",
+    "question_name": "First word",
+    "actions": [
+      { "type": "replace_in_statement", "find": "(N-i)= 1 \\)", "replace": "(N-i) \\)" },
+      { "type": "replace_in_statement", "find": "index of S in English", "replace": "index of x in English" },
+      { "type": "replace_in_richtext", "field": "sample_explanation", "find": "you can the first character", "replace": "you can move the first character" }
+    ]
+  },
+  {
+    "setter_id": "58797",
+    "question_name": "Ambiguity value",
+    "actions": [
+      { "type": "replace_in_statement", "find": "Ambuiguity", "replace": "Ambiguity" }
+    ]
+  },
+  {
+    "setter_id": "57941",
+    "question_name": "Valid pairs",
+    "actions": [
+      { "type": "replace_in_richtext", "field": "sample_explanation", "find": "position = [1, 5, 2, 4]", "replace": "wealth = [1, 5, 2, 4]" }
+    ]
+  },
+  {
+    "setter_id": "59750",
+    "question_name": "Closest Package Cost",
+    "actions": [
+      { "type": "replace_in_statement", "find": "price[i][j] \\le 70", "replace": "price[i][j] \\le 300" },
+      { "type": "replace_in_statement", "find": "\\le K \\le 800", "replace": "\\le K \\le 2000" }
+    ]
+  },
+  {
+    "setter_id": "66331",
+    "question_name": "Debugging - Concert capacity",
+    "actions": [
+      { "type": "replace_in_statement", "find": "N, which denotes</em>&nbsp;the number of initial chocolates in Alex’s box.", "replace": "N</em>, which denotes the number of groups." },
+      { "type": "replace_in_statement", "find": "The second line contains<em> C,&nbsp;</em>denoting&nbsp;the number of initial chocolates in Drake’s box.", "replace": "The second line contains <em>C</em>, which denotes the capacity of the auditorium." }
+    ]
+  }
+]

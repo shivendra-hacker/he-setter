@@ -1,0 +1,22 @@
+{
+  "name": "he-setter-auto-update",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Command-line tool to apply HackerEarth setter audit fixes, one question at a time, driven by an instruction file.",
+  "type": "commonjs",
+  "bin": {
+    "he-setter": "cli.js"
+  },
+  "scripts": {
+    "login": "node cli.js login",
+    "audit": "node cli.js audit",
+    "dump": "node cli.js dump",
+    "fetch": "node cli.js fetch",
+    "run": "node cli.js run",
+    "help": "node cli.js help"
+  },
+  "dependencies": {
+    "playwright": "^1.48.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}
